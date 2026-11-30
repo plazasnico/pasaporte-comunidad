@@ -1,0 +1,461 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Demo Pasaporte Comunidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a split stage — left, a phone that shows the member's view; right, the staff/admin controls that act on it. On phones they stack. */
+:root {
+  --bg: #fbf8f4;
+  --surface: #ffffff;
+  --surface-2: #f3eef0;
+  --fg: #171418;
+  --muted: #6b6470;
+  --line: #e6dfe3;
+  --magenta: #e6007e;
+  --orange: #ff6a1a;
+  --green: #4be37a;
+  --green-ink: #0f6b36;
+  --purple: #7a2cff;
+  --on-accent: #ffffff;
+  --phone: #111014;
+  --font-display: 'Archivo', 'Arial Black', Arial, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, Segoe UI, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16131a; --surface: #211d26; --surface-2: #2b2631; --fg: #f4eff5; --muted: #a79eae; --line: #3a333f; --green-ink: #7ff2a6; --phone: #000000; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #16131a; --surface: #211d26; --surface-2: #2b2631; --fg: #f4eff5; --muted: #a79eae; --line: #3a333f; --green-ink: #7ff2a6; --phone: #000000; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+.eyebrow { font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--magenta); }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(30px, 4.5vw, 46px); line-height: 1; letter-spacing: -.02em; margin: 6px 0 0; text-wrap: balance; }
+h1 mark { background: var(--magenta); color: var(--on-accent); padding: 0 .18em; border-radius: 4px; }
+header p { margin: 8px 0 0; color: var(--muted); max-width: 56ch; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.steps button { font: 600 13px var(--font-body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.steps button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.steps button:focus-visible, .act:focus-visible, .tab:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+.stage { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .stage { grid-template-columns: 1fr; } }
+
+/* Phone */
+.phone { background: var(--phone); border-radius: 44px; padding: 14px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); margin: 0 auto; width: 100%; max-width: 420px; }
+.screen { background: var(--surface); border-radius: 32px; overflow: hidden; position: relative; min-height: 720px; display: flex; flex-direction: column; }
+.notch { height: 34px; display: flex; justify-content: center; align-items: center; }
+.notch span { width: 110px; height: 26px; background: var(--phone); border-radius: 999px; }
+.view { display: none; flex: 1; flex-direction: column; }
+.view.on { display: flex; }
+
+/* App view */
+.appbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 10px; }
+.logo { font-family: var(--font-display); font-weight: 900; letter-spacing: .06em; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.logo i { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--magenta), var(--orange), var(--green), var(--purple), var(--magenta)); display: inline-block; }
+.hero { padding: 6px 20px 14px; }
+.hero h2 { font-family: var(--font-display); font-size: 22px; margin: 0; line-height: 1.1; }
+.hero p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.count { display: flex; gap: 10px; padding: 0 20px 12px; }
+.pill { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); }
+.pill b { color: var(--magenta); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 20px 16px; }
+.stamp { aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 8px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.15; position: relative; transition: transform .3s; }
+.stamp svg { width: 26px; height: 26px; }
+.stamp.got { border-style: solid; border-width: 3px; color: var(--fg); }
+.stamp.got.c1 { border-color: var(--purple); color: var(--purple); }
+.stamp.got.c2 { border-color: var(--green-ink); color: var(--green-ink); }
+.stamp.got.c3 { border-color: var(--orange); color: var(--orange); }
+.stamp.got.c4 { border-color: var(--magenta); color: var(--magenta); }
+.stamp.got.c5 { border-color: #1b6ad6; color: #1b6ad6; }
+.stamp.got.c6 { border-color: #c79a00; color: #8a6a00; }
+.stamp.new { animation: slam .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes slam { 0% { transform: scale(2.2) rotate(-14deg); opacity: 0; } 60% { transform: scale(.94) rotate(-4deg); opacity: 1; } 100% { transform: scale(1) rotate(-6deg); } }
+.stamp.got { transform: rotate(-6deg); }
+.stamp small { font-size: 9px; font-weight: 500; opacity: .8; }
+.qr { margin: 0 20px 16px; background: var(--surface-2); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 14px; }
+.qr canvas { width: 64px; height: 64px; background: #fff; border-radius: 8px; padding: 4px; image-rendering: pixelated; }
+.qr p { margin: 0; font-size: 12px; color: var(--muted); }
+.qr b { display: block; color: var(--fg); font-size: 13px; }
+.toast { position: absolute; left: 14px; right: 14px; top: 44px; background: var(--fg); color: var(--bg); border-radius: 16px; padding: 12px 14px; font-size: 13px; display: flex; gap: 10px; align-items: center; transform: translateY(-140%); transition: transform .4s cubic-bezier(.2,1.2,.4,1); z-index: 3; }
+.toast.show { transform: translateY(0); }
+.toast i { width: 34px; height: 34px; border-radius: 10px; background: var(--magenta); display: grid; place-items: center; flex: none; }
+.toast i svg { width: 18px; height: 18px; }
+.toast b { display: block; }
+.toast span { opacity: .8; font-size: 12px; }
+
+/* Wallet view */
+.wallet { flex: 1; background: var(--surface-2); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wallet h4 { margin: 0; font-size: 20px; font-family: var(--font-display); }
+.pass { background: linear-gradient(135deg, #ff6a1a 0%, #e6007e 60%, #7a2cff 100%); color: #fff; border-radius: 18px; padding: 18px; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 16px 30px -18px rgba(230,0,126,.8); }
+.pass .top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-weight: 900; letter-spacing: .08em; font-size: 13px; }
+.pass .top span { font-family: var(--font-body); font-weight: 500; letter-spacing: 0; opacity: .9; font-size: 12px; }
+.pass .fields { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.pass .f { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.pass .v { font-size: 17px; font-weight: 600; }
+.pass .v.num { font-family: var(--font-display); font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pass .bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+.pass canvas { width: 70px; height: 70px; background: #fff; border-radius: 8px; padding: 4px; image-rendering: pixelated; }
+.ghost { background: #d9d2d6; border-radius: 18px; height: 60px; opacity: .7; }
+.ghost + .ghost { height: 44px; opacity: .45; }
+.lock { position: absolute; left: 14px; right: 14px; top: 44px; background: rgba(20,18,24,.92); color: #fff; border-radius: 16px; padding: 12px 14px; font-size: 13px; display: flex; gap: 10px; align-items: center; transform: translateY(-140%); transition: transform .4s cubic-bezier(.2,1.2,.4,1); z-index: 3; }
+.lock.show { transform: translateY(0); }
+.lock i { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#ff6a1a,#e6007e); flex: none; }
+.lock b { display: block; }
+.lock span { opacity: .75; font-size: 12px; }
+
+/* Right column */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { flex: 1; min-width: max-content; padding: 14px 18px; background: none; border: 0; border-bottom: 3px solid transparent; font: 600 14px var(--font-body); color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--magenta); }
+.pane { display: none; padding: 22px; }
+.pane.on { display: block; }
+.pane h3 { font-family: var(--font-display); font-size: 20px; margin: 0 0 4px; }
+.pane > p { margin: 0 0 18px; color: var(--muted); font-size: 14px; max-width: 60ch; }
+.events { display: grid; gap: 10px; }
+.ev { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.ev .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+.ev .ic svg { width: 22px; height: 22px; }
+.ev b { display: block; font-size: 14px; }
+.ev span { font-size: 12px; color: var(--muted); }
+.act { font: 600 13px var(--font-body); padding: 9px 14px; border-radius: 10px; border: 0; background: var(--magenta); color: var(--on-accent); cursor: pointer; white-space: nowrap; }
+.act:disabled { background: var(--surface-2); color: var(--muted); cursor: default; }
+.act.ghostbtn { background: var(--surface-2); color: var(--fg); }
+.scanner { margin-top: 18px; border-radius: 16px; background: var(--fg); color: var(--bg); padding: 16px; display: grid; grid-template-columns: 90px 1fr; gap: 16px; align-items: center; }
+.scanner .cam { width: 90px; height: 90px; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); position: relative; overflow: hidden; background: #2a2630; }
+.scanner .cam::after { content: ""; position: absolute; left: 6px; right: 6px; height: 2px; background: var(--green); top: 10%; animation: scan 1.6s linear infinite; box-shadow: 0 0 10px var(--green); }
+@keyframes scan { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
+.scanner.idle .cam::after { animation: none; opacity: .3; }
+.scanner b { font-size: 14px; display: block; }
+.scanner span { font-size: 12px; opacity: .75; }
+.log { margin-top: 16px; font-size: 13px; }
+.log div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.log div span:last-child { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); }
+.chip.ok { background: #dff8e8; color: var(--green-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.ok { background: #1d3a29; } }
+:root[data-theme="dark"] .chip.ok { background: #1d3a29; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi { padding: 14px; border-radius: 14px; background: var(--surface-2); }
+.kpi b { display: block; font-family: var(--font-display); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--muted); }
+.tbl { overflow-x: auto; }
+.note { margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-size: 13px; color: var(--muted); }
+.note b { color: var(--fg); }
+.ev.clickable { cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.ev.clickable:hover, .ev.clickable:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0,0,0,.45); border-color: var(--magenta); outline: none; }
+
+/* Event card */
+.modal { position: fixed; inset: 0; background: rgba(16,12,20,.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-left, 0px)); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
+.modal.open { opacity: 1; pointer-events: auto; }
+.card { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--surface); border-radius: 24px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); transform: translateY(24px) scale(.97); transition: transform .35s cubic-bezier(.2,1.2,.4,1); }
+.modal.open .card { transform: none; }
+.card-hero { position: relative; color: #fff; padding: 26px 24px 22px; min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; }
+.card-hero::before { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%; border: 18px solid rgba(255,255,255,.14); }
+.card-hero::after { content: ""; position: absolute; left: -30px; bottom: -70px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.1); }
+.card-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.22); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; }
+.card-close:hover, .card-close:focus-visible { background: rgba(255,255,255,.4); outline: none; }
+.card-ic { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.2); display: grid; place-items: center; position: relative; }
+.card-ic svg { width: 28px; height: 28px; stroke: #fff; }
+.card-type { font-family: var(--font-display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; position: relative; }
+.card-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 28px; line-height: 1.05; letter-spacing: -.01em; position: relative; text-wrap: balance; }
+.card-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.card-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; font-size: 13px; }
+.card-meta div { display: flex; gap: 8px; align-items: flex-start; color: var(--fg); min-width: 0; }
+.card-meta svg { width: 18px; height: 18px; flex: none; color: var(--magenta); margin-top: 1px; }
+.card-desc { margin: 0; font-size: 14px; color: var(--muted); }
+.card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-tags span { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); }
+.card-stamp { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 16px; }
+.card-stamp .f { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.card-stamp b { display: block; font-size: 15px; }
+.card-stamp span { font-size: 12px; color: var(--muted); }
+.stamp.mini { width: 72px; height: 72px; aspect-ratio: auto; flex: none; font-size: 9px; padding: 6px; }
+.stamp.mini svg { width: 20px; height: 20px; }
+.card-scan { width: 100%; padding: 14px; font-size: 15px; border-radius: 14px; }
+@media (max-width: 480px) { .card-meta { grid-template-columns: 1fr; } .card-hero { min-height: 160px; } }
+@media (prefers-reduced-motion: reduce) { .stamp.new, .scanner .cam::after { animation: none; } .toast, .lock, .modal, .card, .ev.clickable { transition: none; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Demo interactiva · Comunidad</div>
+    <h1>Así se vive el <mark>pasaporte</mark></h1>
+    <p>Probá el recorrido completo: el asociado activa su pasaporte, el staff lo escanea en el evento y el sello aparece al instante en su teléfono. Los datos son de ejemplo.</p>
+  </div>
+  <div class="steps" role="group" aria-label="Vista del teléfono">
+    <button type="button" data-view="app" aria-pressed="true">Web app</button>
+    <button type="button" data-view="wallet" aria-pressed="false">Wallet</button>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"><span></span></div>
+
+      <div class="toast" id="toast"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><div><b id="toastTitle">Sumaste un sello</b><span id="toastBody">Festival Volcán 2026</span></div></div>
+      <div class="lock" id="lock"><i></i><div><b>COMUNIDAD</b><span id="lockBody">Sumaste un sello: Festival Volcán 2026</span></div></div>
+
+      <div class="view on" id="view-app">
+        <div class="appbar"><div class="logo"><i></i>COMUNIDAD</div><span style="font-size:12px;color:var(--muted)">Mi pasaporte</span></div>
+        <div class="hero"><h2>Hola, Valeria</h2><p>Smartie Solutions · Asociada desde 2024</p></div>
+        <div class="count"><span class="pill"><b id="n">0</b> de 6 sellos</span><span class="pill" id="nextPill">Próximo: Networking</span></div>
+        <div class="grid" id="grid"></div>
+        <div class="qr"><canvas id="qr1" width="21" height="21"></canvas><p><b>Tu QR personal</b>Mostralo al llegar. El staff lo escanea y el sello aparece aquí.</p></div>
+      </div>
+
+      <div class="view" id="view-wallet">
+        <div class="wallet">
+          <h4>Wallet</h4>
+          <div class="pass">
+            <div class="top">COMUNIDAD <span>Asociada</span></div>
+            <div class="fields">
+              <div><div class="f">Nombre</div><div class="v">Valeria Mora</div><div class="f" style="margin-top:8px">Empresa</div><div class="v">Smartie Solutions</div></div>
+              <div style="text-align:right"><div class="f">Sellos</div><div class="v num" id="nWallet">0</div></div>
+            </div>
+            <div class="bottom"><div><div class="f">Último sello</div><div class="v" id="lastWallet" style="font-size:14px">Todavía ninguno</div></div><canvas id="qr2" width="21" height="21"></canvas></div>
+          </div>
+          <div class="ghost"></div><div class="ghost"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="staff">App de sellado</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="admin">Panel de Comunidad</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="how">Cómo funciona</button>
+    </div>
+
+    <div class="pane on" id="pane-staff">
+      <h3>Staff en la entrada del evento</h3>
+      <p>Elegí un evento y escaneá el QR de Valeria. En la vida real el staff apunta la cámara al teléfono del asociado; aquí el botón hace lo mismo.</p>
+      <div class="events" id="events"></div>
+      <div class="scanner idle" id="scanner"><div class="cam"></div><div><b id="scanTitle">Esperando un QR</b><span id="scanBody">Elegí un evento arriba.</span></div></div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="pane" id="pane-admin">
+      <h3>Lo que ve el equipo de Comunidad</h3>
+      <p>El panel se alimenta solo con cada escaneo. Nada que transcribir del correo.</p>
+      <div class="kpis">
+        <div class="kpi"><b id="kAsist">0</b><span>asistencias hoy</span></div>
+        <div class="kpi"><b id="kSellos">0</b><span>sellos otorgados</span></div>
+        <div class="kpi"><b>38</b><span>empresas asociadas</span></div>
+        <div class="kpi"><b>214</b><span>personas con pasaporte</span></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Evento</th><th>Tipo</th><th>Asistentes</th><th>Estado</th></tr></thead>
+        <tbody id="adminRows"></tbody>
+      </table></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="act ghostbtn" type="button" id="btnCSV">Exportar asistencia (CSV)</button>
+        <button class="act ghostbtn" type="button" id="btnManual">Otorgar sello manual</button>
+      </div>
+      <div class="note" id="adminNote">Desde aquí Comunidad crea eventos, otorga sellos manuales (comisiones, jurados, Cannes), reenvía invitaciones y exporta reportes por empresa.</div>
+    </div>
+
+    <div class="pane" id="pane-how">
+      <h3>Las piezas detrás de la demo</h3>
+      <p>Tres frentes, un solo backend. Todo lo que ves aquí lee de la misma base.</p>
+      <div class="events">
+        <div class="ev"><div class="ic" style="background:var(--magenta)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></div><div><b>Pase en Apple y Google Wallet</b><span>Credencial con QR y contador; se actualiza por push al sellar.</span></div><span></span></div>
+        <div class="ev"><div class="ic" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19h16"/><path d="M8 7h8M8 11h6"/></svg></div><div><b>Web app del asociado</b><span>Instalable bajo comunidad.cr, sin tiendas. Pasaporte completo, historial y tarjetas para compartir.</span></div><span></span></div>
+        <div class="ev"><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></div><div><b>App de sellado para staff</b><span>Lector de QR, lista de asistentes, funciona sin señal y sincroniza después.</span></div><span></span></div>
+        <div class="ev"><div class="ic" style="background:var(--green-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 20V10"/></svg></div><div><b>Panel de administración</b><span>Asociados, eventos, sellos manuales, reportes y exportación. Roles de admin y staff.</span></div><span></span></div>
+      </div>
+      <div class="note"><b>Por qué escanea el staff y no el asociado.</b> Un QR pegado en la pared se fotografía y se comparte en dos minutos. Escanear a la persona confirma presencia real y deja la asistencia registrada sin trabajo extra.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="card-hero" id="cardHero">
+      <button class="card-close" id="cardClose" type="button" aria-label="Cerrar">×</button>
+      <div class="card-ic" id="cardIcon"></div>
+      <div class="card-type" id="cardType">Evento</div>
+      <h2 class="card-title" id="cardTitle">Evento</h2>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="cardDate"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="cardTime"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="cardPlace"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M14 18c0-2 2-3.5 4-3.5s3 1.5 3 3.5"/></svg><span id="cardCap"></span></div>
+      </div>
+      <p class="card-desc" id="cardDesc"></p>
+      <div class="card-tags" id="cardTags"></div>
+      <div class="card-stamp">
+        <div class="stamp mini" id="cardStamp"></div>
+        <div><div class="f">Sello que otorga</div><b id="cardStampName"></b><span>Se agrega al pasaporte en el momento del escaneo.</span></div>
+      </div>
+      <button class="act card-scan" id="cardScan" type="button">Inscribirme aquí</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stamps = [
+    { id: 'net', name: 'Networking', c: 'c1', ev: 'Afterwork Comunidad', type: 'Networking', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M14 18c0-2 2-3.5 4-3.5s3 1.5 3 3.5"/></svg>' },
+    { id: 'cap', name: 'Capacitación', c: 'c2', ev: 'Taller: IA en medios', type: 'Capacitación', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>' },
+    { id: 'vol', name: 'Festival Volcán', c: 'c3', ev: 'Festival Volcán 2026', type: 'Festival', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 8l3 4 3-6 6 14z"/></svg>' },
+    { id: 'aca', name: 'Comunidad Academy', c: 'c4', ev: 'Academy: Estrategia 101', type: 'Capacitación', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M4 19h16M8 7h8M8 11h6"/></svg>' },
+    { id: 'com', name: 'Comisión activa', c: 'c5', ev: 'Comisión Volcán', type: 'Comisión', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
+    { id: 'can', name: 'Cannes', c: 'c6', ev: 'Delegación Cannes Lions', type: 'Representación', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>' }
+  ];
+  var details = {
+    net: { date: 'Jue 5 mar 2026', time: '18:30 – 21:00', place: 'Selina, Barrio Escalante, San José', cap: '80 cupos · 42 confirmados', desc: 'Encuentro informal entre agencias, medios y marcas asociadas. Sin agenda: la idea es conocerse, conversar y salir con dos o tres contactos nuevos.', tags: ['Abierto a asociados', 'Bebida de bienvenida', 'Sin costo'] },
+    cap: { date: 'Mié 18 mar 2026', time: '09:00 – 12:00', place: 'Comunidad, Sabana Norte', cap: '35 cupos · 28 confirmados', desc: 'Taller práctico sobre IA aplicada a planificación de medios: casos reales, herramientas y un ejercicio en vivo con datos de una campaña.', tags: ['Taller práctico', 'Certificado de asistencia', 'Traer laptop'] },
+    vol: { date: 'Jue 12 – Vie 13 nov 2026', time: 'Todo el día', place: 'Centro de Convenciones, Heredia', cap: '600 asistentes · 180 asociados confirmados', desc: 'El festival de creatividad y comunicación comercial de Costa Rica. Dos días de charlas, premios y la noche de Volcán. El sello más buscado del pasaporte.', tags: ['Festival anual', 'Premios Volcán', 'Edición 23'] },
+    aca: { date: 'Mar 7 abr 2026', time: '17:00 – 19:00', place: 'Virtual · Google Meet', cap: '50 cupos · 24 confirmados', desc: 'Primera sesión del programa Comunidad Academy: fundamentos de estrategia de marca para equipos junior de agencias asociadas.', tags: ['Virtual', 'Programa de 4 sesiones', 'Código de sesión'] },
+    com: { date: 'Reunión mensual', time: 'Primer martes · 08:00', place: 'Comunidad, Sabana Norte', cap: '9 miembros activos', desc: 'Comisión que organiza el Festival Volcán: jurado, categorías, patrocinios y producción. El sello se otorga por participación activa durante el año.', tags: ['Comisión', 'Sello manual', 'Participación anual'] },
+    can: { date: 'Lun 15 – Vie 19 jun 2026', time: 'Semana completa', place: 'Palais des Festivals, Cannes', cap: '6 cupos en la delegación', desc: 'Delegación oficial de Comunidad a Cannes Lions. Incluye acreditación, agenda compartida y representación del país ante la red de festivales.', tags: ['Representación', 'Edición limitada', 'Sello manual'] }
+  };
+  var got = {}; var count = 0; var attend = 0; var manual = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // QR-like pattern (illustrative, not a real code)
+  function drawQR(id, seed) {
+    var c = $(id), ctx = c.getContext('2d'), n = 21, s = seed;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, n, n); ctx.fillStyle = '#111';
+    function finder(x, y) { ctx.fillRect(x, y, 7, 7); ctx.fillStyle = '#fff'; ctx.fillRect(x + 1, y + 1, 5, 5); ctx.fillStyle = '#111'; ctx.fillRect(x + 2, y + 2, 3, 3); }
+    finder(0, 0); finder(14, 0); finder(0, 14);
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue;
+      s = (s * 1103515245 + 12345) & 0x7fffffff; if (s % 3 === 0) ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  drawQR('qr1', 7); drawQR('qr2', 7);
+
+  function renderGrid() {
+    var g = $('grid'); g.innerHTML = '';
+    stamps.forEach(function (st) {
+      var d = document.createElement('div');
+      d.className = 'stamp' + (got[st.id] ? ' got ' + st.c : '');
+      d.id = 'st-' + st.id;
+      d.innerHTML = st.icon + '<span>' + st.name + '</span>' + (got[st.id] ? '<small>' + got[st.id] + '</small>' : '<small>por desbloquear</small>');
+      g.appendChild(d);
+    });
+    $('n').textContent = count; $('nWallet').textContent = count;
+    var next = stamps.filter(function (s) { return !got[s.id]; })[0];
+    $('nextPill').textContent = next ? 'Próximo: ' + next.name : 'Pasaporte completo';
+  }
+  function renderEvents() {
+    var e = $('events'); e.innerHTML = '';
+    var colors = { c1: 'var(--purple)', c2: 'var(--green-ink)', c3: 'var(--orange)', c4: 'var(--magenta)', c5: '#1b6ad6', c6: '#c79a00' };
+    stamps.forEach(function (st) {
+      var d = document.createElement('div'); d.className = 'ev clickable'; d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ver detalle de ' + st.ev);
+      d.innerHTML = '<div class="ic" style="background:' + colors[st.c] + '">' + st.icon + '</div><div><b>' + st.ev + '</b><span>' + st.type + ' · otorga el sello ' + st.name + '</span></div>';
+      var b = document.createElement('button'); b.className = 'act'; b.type = 'button';
+      b.textContent = got[st.id] ? 'Sellado' : 'Inscribirme aquí'; b.disabled = !!got[st.id];
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); scan(st); });
+      d.addEventListener('click', function () { openCard(st); });
+      d.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCard(st); } });
+      d.appendChild(b); e.appendChild(d);
+    });
+  }
+  function renderAdmin() {
+    var rows = $('adminRows'); rows.innerHTML = '';
+    stamps.forEach(function (st) {
+      var tr = document.createElement('tr');
+      var base = [42, 28, 180, 24, 9, 6][stamps.indexOf(st)];
+      tr.innerHTML = '<td>' + st.ev + '</td><td>' + st.type + '</td><td>' + (base + (got[st.id] ? 1 : 0)) + '</td><td>' + (got[st.id] ? '<span class="chip ok">Valeria registrada</span>' : '<span class="chip">Abierto</span>') + '</td>';
+      rows.appendChild(tr);
+    });
+    $('kAsist').textContent = attend; $('kSellos').textContent = count;
+  }
+  function time() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function notify(name) {
+    $('toastBody').textContent = name; $('lockBody').textContent = 'Sumaste un sello: ' + name;
+    $('toast').classList.add('show'); $('lock').classList.add('show');
+    setTimeout(function () { $('toast').classList.remove('show'); $('lock').classList.remove('show'); }, 3200);
+  }
+  function scan(st) {
+    var sc = $('scanner'); sc.classList.remove('idle');
+    $('scanTitle').textContent = 'Leyendo QR de Valeria Mora…'; $('scanBody').textContent = st.ev;
+    setTimeout(function () {
+      got[st.id] = time(); count++; attend++;
+      $('scanTitle').textContent = 'Sello otorgado: ' + st.name; $('scanBody').textContent = 'Valeria Mora · Smartie Solutions · ' + got[st.id];
+      sc.classList.add('idle');
+      renderGrid(); renderEvents(); renderAdmin();
+      var el = $('st-' + st.id); el.classList.add('new');
+      $('lastWallet').textContent = st.name + ' · hoy';
+      var row = document.createElement('div'); row.innerHTML = '<span>' + st.ev + '</span><span>Valeria Mora · ' + got[st.id] + '</span>'; $('log').prepend(row);
+      notify(st.name);
+    }, 900);
+  }
+
+  // Event detail card
+  var grad = { c1: 'linear-gradient(135deg,#7a2cff,#b56bff)', c2: 'linear-gradient(135deg,#0f6b36,#4be37a)', c3: 'linear-gradient(135deg,#ff6a1a,#ffb347)', c4: 'linear-gradient(135deg,#e6007e,#ff5fb8)', c5: 'linear-gradient(135deg,#1b6ad6,#6fb1ff)', c6: 'linear-gradient(135deg,#c79a00,#ffd95c)' };
+  var lastFocus = null;
+  function openCard(st) {
+    var dt = details[st.id];
+    lastFocus = document.activeElement;
+    $('cardHero').style.background = grad[st.c];
+    $('cardIcon').innerHTML = st.icon;
+    $('cardType').textContent = st.type;
+    $('cardTitle').textContent = st.ev;
+    $('cardDate').textContent = dt.date; $('cardTime').textContent = dt.time; $('cardPlace').textContent = dt.place; $('cardCap').textContent = dt.cap;
+    $('cardDesc').textContent = dt.desc;
+    $('cardTags').innerHTML = dt.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    $('cardStampName').textContent = st.name;
+    var sb = $('cardStamp'); sb.className = 'stamp mini got ' + st.c; sb.innerHTML = st.icon + '<span>' + st.name + '</span>';
+    var btn = $('cardScan');
+    if (got[st.id]) { btn.textContent = 'Sellado · ' + got[st.id]; btn.disabled = true; }
+    else { btn.textContent = 'Inscribirme aquí'; btn.disabled = false; btn.onclick = function () { closeCard(); scan(st); }; }
+    $('modal').classList.add('open'); $('modal').setAttribute('aria-hidden', 'false');
+    $('cardClose').focus();
+  }
+  function closeCard() {
+    $('modal').classList.remove('open'); $('modal').setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('cardClose').addEventListener('click', closeCard);
+  $('modal').addEventListener('click', function (ev) { if (ev.target === $('modal')) closeCard(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('modal').classList.contains('open')) closeCard(); });
+
+  // Phone view switch
+  document.querySelectorAll('.steps button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.steps button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'view-' + b.dataset.view); });
+    });
+  });
+  // Tabs
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + t.dataset.pane); });
+    });
+  });
+  $('btnCSV').addEventListener('click', function () { $('adminNote').innerHTML = '<b>Exportación lista (ejemplo).</b> evento, persona, empresa, fecha, sello · ' + (attend + 289) + ' filas. En el producto real se descarga un CSV o Excel.'; });
+  $('btnManual').addEventListener('click', function () {
+    var pend = stamps.filter(function (s) { return !got[s.id]; })[0];
+    if (!pend) { $('adminNote').innerHTML = '<b>Valeria ya tiene todos los sellos.</b>'; return; }
+    got[pend.id] = time(); count++; manual++;
+    renderGrid(); renderEvents(); renderAdmin();
+    $('st-' + pend.id).classList.add('new'); $('lastWallet').textContent = pend.name + ' · hoy';
+    $('adminNote').innerHTML = '<b>Sello manual otorgado: ' + pend.name + '.</b> Queda registrado como otorgado por admin, con fecha y hora.';
+    notify(pend.name);
+  });
+
+  renderGrid(); renderEvents(); renderAdmin();
+})();
+</script>
+
+</body></html>
